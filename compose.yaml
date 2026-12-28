@@ -5,6 +5,9 @@ x-api: &api
     cache: {condition: service_healthy}
   restart: unless-stopped
   mem_limit: 256m
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
 
 x-env: &env
   DATABASE_URL: postgresql://orders:${POSTGRES_PASSWORD}@db:5432/orders
