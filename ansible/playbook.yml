@@ -1,0 +1,20 @@
+- name: Configure the OpsGuard host
+  hosts: localhost
+  connection: local
+  become: true
+  vars:
+    project_dir: "{{ playbook_dir | dirname }}"
+    app_user: "{{ lookup('env', 'USER') }}"
+  tasks:
+    - name: Install operational tools
+      ansible.builtin.apt:
+        name: [jq, age, curl, cron]
+        state: present
+
+    - name: Schedule daily database backup
+      ansible.builtin.cron:
+        name: opsguard-db-backup
+        user: "{{ app_user }}"
+        hour: "14"
+        minute: "0"
+        job: "{{ project_dir }}/scripts/backup.sh >> {{ project_dir }}/backup.log 2>&1"
