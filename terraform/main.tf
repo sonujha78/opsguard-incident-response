@@ -14,6 +14,6 @@ resource "docker_network" "monitoring" {
 }
 
 resource "docker_volume" "data" {
-  for_each = toset(["prometheus", "grafana", "loki"])
+  for_each = toset(["prometheus", "grafana", "loki", "tempo"])
   name     = "opsguard-${each.key}-data"
 }

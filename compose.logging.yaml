@@ -1,0 +1,39 @@
+x-otel: &otel
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318
+  OTEL_SERVICE_NAME: orders-api
+
+services:
+  api-blue:
+    environment: *otel
+  api-green:
+    environment: *otel
+  loki:
+    image: grafana/loki:3.5.3
+    volumes: ["loki:/loki"]
+    ports: ["127.0.0.1:3100:3100"]
+    networks: [monitoring]
+    restart: unless-stopped
+  alloy:
+    image: grafana/alloy:v1.10.2
+    volumes:
+      - ./monitoring/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [monitoring]
+    restart: unless-stopped
+  tempo:
+    image: grafana/tempo:2.8.2
+    user: "0"
+    command: ["-config.file=/etc/tempo.yml"]
+    volumes:
+      - ./monitoring/tempo.yml:/etc/tempo.yml:ro
+      - tempo:/var/tempo
+    ports: ["127.0.0.1:3200:3200"]
+    networks: [monitoring]
+    restart: unless-stopped
+volumes:
+  loki:
+    external: true
+    name: opsguard-loki-data
+  tempo:
+    external: true
+    name: opsguard-tempo-data
