@@ -4,7 +4,6 @@ os.environ.setdefault("DATABASE_URL", "postgresql://test:test@localhost/test")
 os.environ.setdefault("REDIS_URL", "redis://localhost:6379/0")
 
 from fastapi.testclient import TestClient
-
 from main import app
 
 client = TestClient(app)
