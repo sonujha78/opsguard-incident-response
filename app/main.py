@@ -1,10 +1,12 @@
 import json
 import logging
 import os
+import time
 from contextlib import asynccontextmanager
 
 import redis
 from fastapi import FastAPI, HTTPException
+from prometheus_client import Counter, Histogram, make_asgi_app
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, Field
 
@@ -28,6 +30,25 @@ async def lifespan(app):
 
 
 app = FastAPI(title="OpsGuard Orders API", lifespan=lifespan)
+app.mount("/metrics", make_asgi_app())
+
+REQUESTS = Counter("http_requests_total", "HTTP requests", ["method", "path", "status"])
+LATENCY = Histogram("http_request_duration_seconds", "Request latency", ["path"])
+
+
+@app.middleware("http")
+async def record_metrics(request, call_next):
+    start = time.perf_counter()
+    status = 500
+    try:
+        response = await call_next(request)
+        status = response.status_code
+        return response
+    finally:
+        route = request.scope.get("route")
+        path = route.path if route else "unmatched"
+        REQUESTS.labels(request.method, path, str(status)).inc()
+        LATENCY.labels(path).observe(time.perf_counter() - start)
 
 
 class Order(BaseModel):
