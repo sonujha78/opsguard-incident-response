@@ -20,6 +20,7 @@ cache = redis.Redis.from_url(os.environ["REDIS_URL"], socket_timeout=1, decode_r
 async def lifespan(app):
     pool.open(wait=True)
     with pool.connection() as conn:
+        conn.execute("SELECT pg_advisory_xact_lock(1)")
         conn.execute("CREATE TABLE IF NOT EXISTS orders "
                      "(id SERIAL PRIMARY KEY, item TEXT NOT NULL, quantity INT NOT NULL)")
     yield
