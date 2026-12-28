@@ -1,5 +1,8 @@
 route:
-  receiver: default
-  group_by: [alertname]
+  receiver: triage
+  group_by: [alertname, instance]
+  group_wait: 5s
 receivers:
-  - name: default
+  - name: triage
+    webhook_configs:
+      - url: http://triage:5000/

@@ -12,3 +12,4 @@ __pycache__/
 backups/
 *.log
 nginx/active.inc
+incidents/
