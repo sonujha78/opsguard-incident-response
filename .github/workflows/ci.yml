@@ -31,10 +31,10 @@ jobs:
       contents: read
       packages: write
     env:
-      IMAGE: ghcr.io/${{ github.repository_owner }}/opsguard-api
+      IMAGE: ghcr.io/${{ github.repository_owner }}/opsguard-incident-response-api
     steps:
       - uses: actions/checkout@v5
-      - run: docker build -t "$IMAGE:${{ github.sha }}" app
+      - run: docker build --label "org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}" -t "$IMAGE:${{ github.sha }}" app
       - name: Vulnerability scan
         run: >
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
