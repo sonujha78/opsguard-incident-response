@@ -1,0 +1,35 @@
+services:
+  api:
+    build: ./app
+    environment:
+      DATABASE_URL: postgresql://orders:${POSTGRES_PASSWORD}@db:5432/orders
+      REDIS_URL: redis://cache:6379/0
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+      cache: {condition: service_healthy}
+    restart: unless-stopped
+    mem_limit: 256m
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: orders
+      POSTGRES_DB: orders
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orders -d orders"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+    mem_limit: 512m
+  cache:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+    mem_limit: 128m
+volumes:
+  pgdata:
