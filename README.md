@@ -213,6 +213,14 @@ curl -s 'localhost:3200/api/search?limit=3'
 
 **Problem and fix:** The first Loki query listed no `api-blue` or `api-green`. A later check, after sending more requests, showed both. The likely reason is timing, so no change was made.
 
+### What the Grafana graphs show
+
+![API up status for blue and green](docs/screenshots/05-grafana-up.png)
+*`up{job="api"}`: a short drop to 0 at about 15:24, then back to 1. This was likely the containers being recreated to apply log rotation. It is not the 504 drill, which ran earlier.*
+
+![Request rate by path](docs/screenshots/06-grafana-request-rate.png)
+*`rate(http_requests_total[5m])`: a steady 0.1 requests per second per series, matching a check or scrape every 10 seconds. `/metrics` requests appear as `path="unmatched"` because the mounted metrics app has no route name. This is a small labelling issue still to fix.*
+
 ### Phase 6: Alert triage and safe remediation
 
 **Why:** Collect evidence automatically and fix only what is safe to fix.
